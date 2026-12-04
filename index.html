@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes applis</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111214">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes applis">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#111214);--card:light-dark(#fff,#1c1e21);--ink:light-dark(#111,#eceef0);--mut:light-dark(#5b6068,#9aa0a8);--line:light-dark(#d5d8dd,#33363b);--ok:light-dark(#1d7a3a,#6fd08c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.1;margin:4px 0 4px}
+.sub{color:var(--mut);margin:0 0 20px;font-size:15px}
+.app{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:16px;margin-bottom:14px}
+.top{display:flex;gap:14px;align-items:center}
+.top img{width:52px;height:52px;border-radius:12px;flex:none;background:var(--c)}
+.top h2{font-size:19px;margin:0;line-height:1.2}
+.top p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.url{display:block;margin:12px 0 0;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+button,a.b{font:inherit;font-size:15px;font-weight:600;min-height:48px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+button.p{background:var(--c);border-color:var(--c);color:#fff}
+button:focus-visible,a.b:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+@media(max-width:420px){.btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+/* QR plein écran : toujours blanc pour être lu au soleil */
+#qr{position:fixed;inset:0;background:#fff;color:#111;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:5}
+#qr.on{display:flex}
+#qr h2{margin:0 0 6px;font-size:24px}
+#qr p{margin:0 0 18px;color:#555;font-size:15px;overflow-wrap:anywhere}
+#qrBox{width:min(82vw,62vh,420px);aspect-ratio:1}
+#qrBox svg{width:100%;height:100%;display:block}
+#qr button{margin-top:22px;min-width:200px;background:#111;color:#fff;border-color:#111}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mes applis</h1>
+  <p class="sub">Envoie le lien d'une appli, ou montre son QR code sur le chantier.</p>
+  <div id="liste"></div>
+</div>
+
+<div id="qr" role="dialog" aria-modal="true" aria-labelledby="qrNom">
+  <h2 id="qrNom"></h2>
+  <p id="qrUrl"></p>
+  <div id="qrBox"></div>
+  <button type="button" id="qrFermer">Fermer</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="lib/qrcode.js"></script>
+<script>
+{
+const BASE = 'https://talhaabouayoub-bit.github.io/';
+/* Ajouter une appli : une ligne ici. */
+const APPS = [
+  { id: 'reste-a-faire', nom: 'Reste à faire', desc: "Points en suspens d'un chantier, notés sur place et envoyés en PDF.", c: '#1a59cc' },
+  { id: 'piece-entre-deux-coudes', nom: 'Pièce entre deux coudes', desc: 'Longueur de gaine à couper entre deux coudes pour un entraxe donné.', c: '#e04600' },
+  { id: 'mon-releve-chantier', nom: 'Mon Relevé Chantier', desc: 'Heures, paniers et déplacements de la semaine, relevé PDF et CSV pour la paie.', c: '#b45309' },
+  { id: 'top-chrono', nom: 'Top-Chrono', desc: 'Chantiers, journées chronométrées et relevés PDF.', c: '#0e7490' },
+];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const lien = a => BASE + a.id + '/';
+
+$('liste').innerHTML = APPS.map((a, i) => `
+  <section class="app" style="--c:${a.c}">
+    <div class="top">
+      <img src="${a.id}/icone-192.png" alt="" width="52" height="52" loading="lazy">
+      <div><h2>${esc(a.nom)}</h2><p>${esc(a.desc)}</p></div>
+    </div>
+    <span class="url">${esc(lien(a))}</span>
+    <div class="btns">
+      <button type="button" class="p" data-act="envoyer" data-i="${i}">Envoyer</button>
+      <button type="button" data-act="qr" data-i="${i}">QR code</button>
+      <button type="button" data-act="copier" data-i="${i}">Copier</button>
+      <a class="b" href="${esc(lien(a))}" target="_blank" rel="noopener">Ouvrir</a>
+    </div>
+  </section>`).join('');
+
+let tt;
+function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),2200); }
+
+async function copier(a){
+  const u = lien(a);
+  try { await navigator.clipboard.writeText(u); toast('Lien copié'); }
+  catch(e){ window.prompt('Copie ce lien :', u); }
+}
+async function envoyer(a){
+  const d = { title: a.nom, text: a.nom + ' : ' + a.desc, url: lien(a) };
+  if (navigator.share) {
+    try { await navigator.share(d); } catch(e){ if (e && e.name !== 'AbortError') copier(a); }
+  } else copier(a);
+}
+let avantQr = null;
+function montrerQr(a){
+  const q = qrcode(0, 'M'); q.addData(lien(a)); q.make();
+  $('qrBox').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true, title: 'QR code de ' + a.nom });
+  $('qrNom').textContent = a.nom; $('qrUrl').textContent = lien(a);
+  avantQr = document.activeElement; $('qr').classList.add('on'); $('qrFermer').focus();
+}
+function fermerQr(){ $('qr').classList.remove('on'); if (avantQr) avantQr.focus(); }
+
+$('liste').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const a = APPS[+b.dataset.i];
+  ({ envoyer, qr: montrerQr, copier })[b.dataset.act](a);
+});
+$('qrFermer').addEventListener('click', fermerQr);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('qr').classList.contains('on')) fermerQr(); });
+}
+</script>
+</body>
+</html>
