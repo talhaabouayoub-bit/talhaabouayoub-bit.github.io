@@ -60,21 +60,23 @@ button:focus-visible,a.b:focus-visible{outline:3px solid var(--c);outline-offset
 <script>
 {
 const BASE = 'https://talhaabouayoub-bit.github.io/';
-/* Ajouter une appli : une ligne ici. */
+/* Ajouter une appli : une ligne ici. Appli hors du site (ex. Raccourci iPhone) : ajouter url et icone. */
 const APPS = [
   { id: 'reste-a-faire', nom: 'Reste à faire', desc: "Points en suspens d'un chantier, notés sur place et envoyés en PDF.", c: '#1a59cc' },
   { id: 'piece-entre-deux-coudes', nom: 'Pièce entre deux coudes', desc: 'Longueur de gaine à couper entre deux coudes pour un entraxe donné.', c: '#e04600' },
   { id: 'mon-releve-chantier', nom: 'Mon Relevé Chantier', desc: 'Heures, paniers et déplacements de la semaine, relevé PDF et CSV pour la paie.', c: '#b45309' },
   { id: 'top-chrono', nom: 'Top-Chrono', desc: 'Chantiers, journées chronométrées et relevés PDF.', c: '#0e7490' },
+  { id: 'ticket-frais', nom: 'Ticket Frais', desc: "Raccourci iPhone : photo du ticket, rangée seule dans le dossier Pro ou Perso de sa catégorie.", c: '#15803d',
+    url: 'https://www.icloud.com/shortcuts/05bc25eaa940400c865c23ab68f51e9e', icone: 'icones/ticket-frais.png' },
 ];
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-const lien = a => BASE + a.id + '/';
+const lien = a => a.url || BASE + a.id + '/';
 
 $('liste').innerHTML = APPS.map((a, i) => `
   <section class="app" style="--c:${a.c}">
     <div class="top">
-      <img src="${a.id}/icone-192.png" alt="" width="52" height="52" loading="lazy">
+      <img src="${esc(a.icone || a.id + '/icone-192.png')}" alt="" width="52" height="52" loading="lazy">
       <div><h2>${esc(a.nom)}</h2><p>${esc(a.desc)}</p></div>
     </div>
     <span class="url">${esc(lien(a))}</span>
