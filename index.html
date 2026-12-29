@@ -121,6 +121,25 @@ $('liste').addEventListener('click', e => {
 });
 $('qrFermer').addEventListener('click', fermerQr);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('qr').classList.contains('on')) fermerQr(); });
+
+/* Mise à jour automatique : à l'ouverture et à chaque retour sur la page, on compare avec la version en ligne.
+   Une seule tentative par minute, et jamais pendant qu'un QR code est affiché. */
+const MOI = document.currentScript.textContent;
+let dernier = 0;
+async function verifier(){
+  if (document.hidden || Date.now() - dernier < 5000) return;
+  dernier = Date.now();
+  try {
+    const r = await fetch(location.pathname, { cache: 'reload' });
+    if (!r.ok || (await r.text()).includes(MOI)) return;
+    if (document.hidden || $('qr').classList.contains('on')) return;
+    if (Date.now() - Number(sessionStorage.getItem('mesapplis.maj') || 0) < 60000) return;
+    sessionStorage.setItem('mesapplis.maj', Date.now());
+    location.reload();
+  } catch(e){ /* hors réseau : on garde la page affichée */ }
+}
+document.addEventListener('visibilitychange', verifier);
+window.addEventListener('pageshow', verifier);
 }
 </script>
 </body>
