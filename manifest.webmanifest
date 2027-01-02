@@ -1,16 +1,26 @@
 {
   "name": "Mes applis",
   "short_name": "Mes applis",
-  "description": "Envoyer le lien d'une appli ou montrer son QR code.",
+  "description": "Entrée vers mes applis Pro et Perso.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#111214",
-  "theme_color": "#111214",
+  "background_color": "#1c2a33",
+  "theme_color": "#1c2a33",
   "icons": [
-    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
